@@ -295,7 +295,7 @@ pytest tests/unit/     # unit tests only
 
 ### v2.1
 - [ ] Multi-host monitoring (central collector)
-- [ ] Docker container deployment
+- [x] Docker container deployment — escrito, **sin probar**: ver [docs/despliegue.md](docs/despliegue.md) (Docker, systemd, avisos de seguridad)
 - [ ] Process-to-connection mapping (which app owns each connection)
 - [ ] Mobile app companion
 

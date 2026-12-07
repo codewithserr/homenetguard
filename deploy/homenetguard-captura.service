@@ -1,0 +1,28 @@
+# HomeNetGuard · CAPTURA de tráfico como servicio de SISTEMA (sudo para instalarlo), sin ser root.
+# Da solo CAP_NET_RAW y CAP_NET_ADMIN; el cortafuegos activo sigue apagado (firewall.auto_block: false).
+# Instalación: docs/despliegue.md. Cambia User= y las rutas por las de tu máquina.
+[Unit]
+Description=HomeNetGuard - captura de trafico
+Documentation=file:///opt/homenetguard/docs/despliegue.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homenetguard
+Group=homenetguard
+WorkingDirectory=/opt/homenetguard
+ExecStart=/opt/homenetguard/.venv/bin/homenetguard start --interface auto --no-dashboard
+Restart=on-failure
+RestartSec=5
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/homenetguard/data /opt/homenetguard/logs
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

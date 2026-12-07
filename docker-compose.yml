@@ -1,0 +1,50 @@
+# HomeNetGuard en Docker (NO PROBADO: escrito sin poder ejecutar Docker; primera prueba real = homelab).
+#
+#   docker compose up -d dashboard                       # solo el panel, sin captura (seguro por defecto)
+#   docker compose --profile captura up -d captura       # captura real de tráfico (ver docs/despliegue.md)
+#
+# El dashboard NO tiene login. Por eso el puerto sale ligado a 127.0.0.1 del anfitrión; para verlo desde otro equipo,
+# túnel SSH o una red privada (Tailscale), nunca a 0.0.0.0.
+
+x-comun: &comun
+  build: .
+  image: homenetguard:local
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  environment:
+    TZ: ${TZ:-UTC}
+  env_file:
+    - path: ./.env          # claves opcionales (AbuseIPDB, VirusTotal, Telegram). Fuera de git y fuera de la imagen.
+      required: false
+  volumes:
+    - hng-data:/data
+    - ./config/config.yaml:/app/config/config.yaml:ro
+    - ./config/geoip:/app/config/geoip:ro      # GeoLite2-City.mmdb si lo has descargado (scripts/download_geoip.sh)
+
+services:
+  dashboard:
+    <<: *comun
+    ports:
+      - "127.0.0.1:5000:5000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+
+  # Captura de paquetes: perfil aparte. Pide la red del anfitrión (si no, solo vería su red virtual) y las dos
+  # capacidades mínimas. NO es privileged y el cortafuegos activo sigue apagado (config: firewall.auto_block: false).
+  captura:
+    <<: *comun
+    profiles: ["captura"]
+    network_mode: host
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    command: ["homenetguard", "start", "--interface", "${HNG_INTERFAZ:-auto}"]
+
+volumes:
+  hng-data:
