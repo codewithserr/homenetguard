@@ -1,0 +1,20 @@
+# HomeNetGuard · dashboard como servicio de USUARIO (systemctl --user). Sin sudo, sin captura, sin cortafuegos.
+# Instalación: docs/despliegue.md. El dashboard NO tiene login: escucha solo en 127.0.0.1.
+[Unit]
+Description=HomeNetGuard - dashboard (127.0.0.1:5000)
+Documentation=file://%h/GitHub/homenetguard/docs/despliegue.md
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/GitHub/homenetguard
+ExecStart=%h/GitHub/homenetguard/.venv/bin/homenetguard dashboard --host 127.0.0.1 --port 5000
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
